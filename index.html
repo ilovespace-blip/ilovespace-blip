@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aerodynamic Wonders of Planes — Vaibhav Raj Tiwari</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=JetBrains+Mono:wght@400;500;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy: #0A0E1A;
+  --navy-mid: #111827;
+  --navy-light: #1C2640;
+  --gold: #F0C040;
+  --gold-dim: #B8922A;
+  --pink: #FF6EB4;
+  --pink-dim: #C4558A;
+  --white: #F4F1EA;
+  --cream: #EDE8DC;
+  --gray: #8A90A0;
+  --border: rgba(240,192,64,0.2);
+  --text: #D8D4C8;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Cormorant Garamond', serif;
+  background: var(--navy);
+  color: var(--text);
+  line-height: 1.8;
+  font-size: 18px;
+  overflow-x: hidden;
+}
+
+/* === STARFIELD BG === */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 45%, rgba(255,255,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 20%, rgba(255,255,255,0.25) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 60%, rgba(255,255,255,0.15) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 35%, rgba(255,255,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 20% 75%, rgba(255,255,255,0.1) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 85%, rgba(255,255,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 55%, rgba(255,255,255,0.15) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* === HERO === */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 24px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(240,192,64,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.hero-plane {
+  font-size: 72px;
+  margin-bottom: 24px;
+  animation: float 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px rgba(240,192,64,0.4));
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-16px) rotate(3deg); }
+}
+
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeUp 1s 0.3s forwards;
+}
+
+.hero h1 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(36px, 6vw, 76px);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.1;
+  margin-bottom: 12px;
+  opacity: 0;
+  animation: fadeUp 1s 0.5s forwards;
+}
+
+.hero h1 span { color: var(--gold); }
+
+.hero-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-style: italic;
+  color: var(--gray);
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: fadeUp 1s 0.7s forwards;
+}
+
+.hero-meta {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 1s 0.9s forwards;
+}
+
+.meta-item {
+  text-align: center;
+}
+.meta-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--gold-dim);
+  display: block;
+  margin-bottom: 4px;
+}
+.meta-value {
+  font-size: 16px;
+  color: var(--white);
+  font-weight: 600;
+}
+
+.hero-divider {
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  margin: 40px auto 0;
+  opacity: 0;
+  animation: fadeIn 1s 1.1s forwards;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--gray);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: fadeIn 2s 1.5s forwards;
+  opacity: 0;
+}
+.scroll-arrow { animation: bounce 2s infinite; font-size: 16px; color: var(--gold); }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* === NAV === */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,14,26,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+}
+.nav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+.nav-brand {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.nav-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--gray);
+  text-decoration: none;
+  transition: color 0.2s;
+  text-transform: uppercase;
+}
+.nav-links a:hover { color: var(--gold); }
+
+/* === MAIN CONTENT === */
+.content {
+  position: relative;
+  z-index: 1;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* === SECTION === */
+.section {
+  margin-bottom: 80px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.section.visible { opacity: 1; transform: translateY(0); }
+
+/* === SECTION HEADING === */
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold-dim);
+  letter-spacing: 2px;
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 1px;
+  line-height: 1.2;
+}
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* === BODY TEXT === */
+p {
+  margin-bottom: 20px;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.9;
+}
+
+/* === FORMULA BOX === */
+.formula {
+  background: rgba(255, 110, 180, 0.07);
+  border: 1px solid rgba(255,110,180,0.25);
+  border-left: 4px solid var(--pink);
+  padding: 24px 28px;
+  margin: 28px 0;
+  border-radius: 0 4px 4px 0;
+  position: relative;
+}
+.formula-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--pink);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.formula-eq {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  color: var(--pink);
+  font-weight: 500;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  display: block;
+}
+.formula-vars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.var-row {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--gray);
+}
+.var-row span { color: var(--pink-dim); }
+
+/* === DATA TABLE === */
+.data-table-wrap {
+  overflow-x: auto;
+  margin: 28px 0;
+  border: 1px solid var(--border);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+thead tr {
+  background: rgba(240,192,64,0.1);
+}
+th {
+  padding: 14px 20px;
+  text-align: left;
+  color: var(--gold);
+  letter-spacing: 1.5px;
+  font-size: 11px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 12px 20px;
+  color: var(--text);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(240,192,64,0.03); }
+.td-highlight { color: var(--gold); font-weight: 700; }
+.td-pink { color: var(--pink); }
+
+/* === RESULT BOX === */
+.result-box {
+  background: rgba(240,192,64,0.06);
+  border: 1px solid rgba(240,192,64,0.2);
+  border-left: 4px solid var(--gold);
+  padding: 20px 24px;
+  margin: 20px 0;
+  border-radius: 0 4px 4px 0;
+}
+.result-box .result-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--gold-dim);
+  margin-bottom: 8px;
+}
+.result-box .result-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* === CHART CONTAINER === */
+.chart-section {
+  margin: 40px 0;
+}
+.chart-title {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.chart-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 2px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.chart-box {
+  background: rgba(17,24,39,0.8);
+  border: 1px solid var(--border);
+  padding: 28px;
+  border-radius: 2px;
+  position: relative;
+}
+.chart-box canvas { max-height: 320px; }
+
+/* === CHARTS GRID === */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 40px 0;
+}
+@media(max-width:700px) { .charts-grid { grid-template-columns: 1fr; } }
+
+/* === HIGHLIGHT === */
+.highlight-pink { color: var(--pink); font-style: italic; }
+.highlight-gold { color: var(--gold); font-weight: 600; }
+
+/* === ENGINEERING LIST === */
+.eng-list {
+  list-style: none;
+  margin: 20px 0;
+  display: grid;
+  gap: 16px;
+}
+.eng-list li {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 18px 22px;
+  border-left: 3px solid var(--gold-dim);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.eng-list li strong { color: var(--gold); display: block; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 1px; }
+
+/* === DISCUSSION LIST === */
+.disc-list {
+  list-style: none;
+  margin: 20px 0;
+  display: grid;
+  gap: 14px;
+}
+.disc-list li {
+  display: flex;
+  gap: 16px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.disc-list li::before {
+  content: '◆';
+  color: var(--gold);
+  font-size: 10px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.disc-list li strong { color: var(--pink); }
+
+/* === UNCERTAINTY BOX === */
+.uncertainty-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.unc-card {
+  background: rgba(17,24,39,0.6);
+  border: 1px solid var(--border);
+  padding: 18px;
+  text-align: center;
+}
+.unc-card .unc-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  color: var(--pink);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.unc-card .unc-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 1px;
+}
+
+/* === CONCLUSION CARD === */
+.conclusion-card {
+  background: linear-gradient(135deg, rgba(240,192,64,0.08), rgba(255,110,180,0.05));
+  border: 1px solid rgba(240,192,64,0.25);
+  padding: 40px;
+  text-align: center;
+  margin: 40px 0;
+}
+.conclusion-card p {
+  font-size: 20px;
+  font-style: italic;
+  color: var(--white);
+  line-height: 1.8;
+}
+
+/* === REFLECTION === */
+.quote-block {
+  border-left: 3px solid var(--pink);
+  padding: 20px 28px;
+  margin: 32px 0;
+  background: rgba(255,110,180,0.04);
+}
+.quote-block p {
+  font-size: 20px;
+  font-style: italic;
+  color: var(--white);
+  margin: 0;
+}
+.quote-attr {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--pink);
+  margin-top: 12px;
+  letter-spacing: 1px;
+}
+
+/* === AUTHOR CARD === */
+.author-card {
+  border: 1px solid var(--border);
+  padding: 36px;
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  margin: 60px 0 40px;
+  background: rgba(17,24,39,0.6);
+}
+.author-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--pink));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.author-name {
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.author-field {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.author-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gray);
+  letter-spacing: 1px;
+}
+
+/* === FOOTER === */
+footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 32px 24px;
+  text-align: center;
+}
+footer p {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gray);
+  letter-spacing: 1px;
+  margin: 0;
+}
+footer span { color: var(--gold); }
+
+/* === MOBILE === */
+@media(max-width:600px) {
+  nav { padding: 0 16px; }
+  .nav-links { gap: 16px; }
+  .content { padding: 0 16px 60px; }
+  .author-card { flex-direction: column; text-align: center; }
+  .formula-vars { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-plane">✈</div>
+  <div class="hero-eyebrow">Independent Research Publication · 2026</div>
+  <h1>Aerodynamic <span>Wonders</span><br>of Planes</h1>
+  <div class="hero-sub">Comparative Aerodynamic Analysis of Paper and Wooden Model Gliders</div>
+  <div class="hero-meta">
+    <div class="meta-item"><span class="meta-label">Author</span><span class="meta-value">Vaibhav Raj Tiwari</span></div>
+    <div class="meta-item"><span class="meta-label">Field</span><span class="meta-value">Aerodynamics · Physics</span></div>
+    <div class="meta-item"><span class="meta-label">Date</span><span class="meta-value">March 13, 2026</span></div>
+    <div class="meta-item"><span class="meta-label">Trials</span><span class="meta-value">10 per Aircraft</span></div>
+  </div>
+  <div class="hero-divider"></div>
+  <div class="scroll-hint">
+    <span>SCROLL TO READ</span>
+    <span class="scroll-arrow">↓</span>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">AERODYNAMIC WONDERS</div>
+    <ul class="nav-links">
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#theory">Theory</a></li>
+      <li><a href="#data">Data</a></li>
+      <li><a href="#analysis">Analysis</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ABSTRACT -->
+  <div class="section" id="abstract">
+    <div class="section-heading">
+      <span class="section-num">§ 01</span>
+      <h2 class="section-title">Abstract</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>This research evaluates the <span class="highlight-gold">aerodynamic performance</span> of two small-scale flight vehicles: a conventional A4 paper airplane and a high-rigidity balsa wood glider. The study applies principles drawn from <span class="highlight-pink">Newtonian flight mechanics</span> to understand how material properties influence aerodynamic efficiency, structural stability, and gliding distance.</p>
+    <p>Controlled experiments were conducted with repeated launch attempts from a fixed height in an indoor environment. Findings indicate that the <span class="highlight-gold">balsa wood glider is significantly more aerodynamically efficient</span> than the paper airplane, covering almost double the distance — a result explained through glide ratio analysis, Reynolds number comparison, and lift-drag polar curves.</p>
+  </div>
+
+  <!-- INTRODUCTION -->
+  <div class="section" id="intro">
+    <div class="section-heading">
+      <span class="section-num">§ 02</span>
+      <h2 class="section-title">Introduction: The Inspiration Behind the Flight</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>Aerodynamics describes how air behaves in relation to a moving object. Its laws are universal — applicable to every flying object from commercial jets to folded paper. The four fundamental forces governing all flight are:</p>
+    <div class="uncertainty-grid" style="margin:24px 0;">
+      <div class="unc-card"><div class="unc-val">↑</div><div class="unc-label">LIFT</div></div>
+      <div class="unc-card"><div class="unc-val">↓</div><div class="unc-label">DRAG</div></div>
+      <div class="unc-card"><div class="unc-val">↓</div><div class="unc-label">WEIGHT</div></div>
+      <div class="unc-card"><div class="unc-val">→</div><div class="unc-label">THRUST</div></div>
+    </div>
+    <p>For a gliding flight, there is no thrust. Instead, <span class="highlight-pink">potential energy is converted into forward motion</span>, with aerodynamics playing the crucial role in stability and gliding efficiency.</p>
+    <p>This research was inspired by the works of <span class="highlight-gold">John D. Anderson Jr.</span> on aircraft performance, and educational materials from <span class="highlight-gold">NASA</span>, which demonstrate that complex aerodynamic laws are exhibited even in a simple paper airplane. This motivated the present study: a structured, data-driven comparison between two model aircraft made from fundamentally different materials.</p>
+  </div>
+
+  <!-- THEORETICAL FRAMEWORK -->
+  <div class="section" id="theory">
+    <div class="section-heading">
+      <span class="section-num">§ 03</span>
+      <h2 class="section-title">Theoretical Framework: Physics of Lift</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>The lift force acting on a wing is estimated using the classical lift equation, which relates the aerodynamic performance to the physical characteristics of the wing and the surrounding airflow:</p>
+
+    <div class="formula">
+      <div class="formula-label">Classical Lift Equation</div>
+      <span class="formula-eq">L = ½ · ρ · V² · S · C<sub style="font-size:14px">L</sub></span>
+      <div class="formula-vars">
+        <div class="var-row"><span>L</span> = Lift force (Newtons)</div>
+        <div class="var-row"><span>ρ</span> = Air density (kg/m³)</div>
+        <div class="var-row"><span>V</span> = Velocity of airflow (m/s)</div>
+        <div class="var-row"><span>S</span> = Wing surface area (m²)</div>
+        <div class="var-row"><span>C<sub>L</sub></span> = Lift coefficient</div>
+      </div>
+    </div>
+
+    <p>For stable gliding flight, the lift force must <span class="highlight-gold">approximately balance the weight</span> of the aircraft. Deviations from this balance result in either climb (excess lift) or rapid descent (insufficient lift), both of which reduce gliding efficiency.</p>
+
+    <!-- Aerodynamic Lift Curve -->
+    <div class="chart-section">
+      <div class="chart-title">Aerodynamic Lift Curve</div>
+      <div class="chart-sub">LIFT COEFFICIENT C<sub>L</sub> vs. ANGLE OF ATTACK (°) — CONCEPTUAL</div>
+      <div class="chart-box">
+        <canvas id="liftCurveChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY -->
+  <div class="section" id="method">
+    <div class="section-heading">
+      <span class="section-num">§ 04</span>
+      <h2 class="section-title">Experimental Methodology</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>Two test aircraft were constructed and evaluated under identical conditions. Precise material and dimensional specifications were maintained throughout all trials to ensure comparability of results.</p>
+
+    <div class="data-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Paper Airplane</th>
+            <th>Wooden Glider</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Material</td><td>80 gsm A4 paper</td><td>Balsa wood</td></tr>
+          <tr><td>Wingspan</td><td>21 cm</td><td>30 cm</td></tr>
+          <tr><td>Mass</td><td>5 g</td><td>18 g</td></tr>
+          <tr><td>Estimated Wing Area</td><td>0.031 m²</td><td>0.052 m²</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>All trials were conducted in an <span class="highlight-gold">indoor environment</span> to eliminate wind disturbance. Each aircraft was launched from a fixed height of <span class="highlight-pink">2 metres</span> at a consistent angle of 15–20°, and ten trials were conducted per aircraft. The following parameters were recorded for each trial:</p>
+    <ul class="disc-list">
+      <li><strong>Horizontal flight distance</strong> — measured in metres</li>
+      <li><strong>Flight duration</strong> — measured in seconds</li>
+      <li><strong>Observational notes</strong> — stability, flutter, stall behaviour</li>
+    </ul>
+  </div>
+
+  <!-- DATA -->
+  <div class="section" id="data">
+    <div class="section-heading">
+      <span class="section-num">§ 05</span>
+      <h2 class="section-title">Experimental Data</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:2px;margin-bottom:16px;">PAPER AIRPLANE RESULTS</p>
+    <div class="data-table-wrap">
+      <table>
+        <thead><tr><th>Trial</th><th>Distance (m)</th><th>Time (s)</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>6.2</td><td>1.8</td><td>Stable</td></tr>
+          <tr><td>3</td><td class="td-highlight">6.5</td><td>1.9</td><td>Best flight</td></tr>
+          <tr><td>7</td><td>5.8</td><td>1.6</td><td>Wing flutter</td></tr>
+          <tr><td style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;">AVERAGE</td><td class="td-highlight">6.09 m</td><td class="td-highlight">1.73 s</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:2px;margin:28px 0 16px;">WOODEN GLIDER RESULTS</p>
+    <div class="data-table-wrap">
+      <table>
+        <thead><tr><th>Trial</th><th>Distance (m)</th><th>Time (s)</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>11.2</td><td>3.4</td><td>Smooth glide</td></tr>
+          <tr><td>3</td><td class="td-highlight">11.6</td><td>3.5</td><td>Maximum distance</td></tr>
+          <tr><td>10</td><td>10.9</td><td>3.2</td><td>Slight stall</td></tr>
+          <tr><td style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;">AVERAGE</td><td class="td-highlight">11.17 m</td><td class="td-highlight">3.35 s</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Bar Charts -->
+    <div class="charts-grid">
+      <div class="chart-section">
+        <div class="chart-title">Flight Distance</div>
+        <div class="chart-sub">AVERAGE DISTANCE (m)</div>
+        <div class="chart-box"><canvas id="distanceChart"></canvas></div>
+      </div>
+      <div class="chart-section">
+        <div class="chart-title">Flight Time</div>
+        <div class="chart-sub">AVERAGE DURATION (s)</div>
+        <div class="chart-box"><canvas id="timeChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYSIS -->
+  <div class="section" id="analysis">
+    <div class="section-heading">
+      <span class="section-num">§ 06</span>
+      <h2 class="section-title">Glide Ratio Analysis</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>The glide ratio is a direct measure of aerodynamic efficiency — it quantifies how much horizontal distance an aircraft covers for each unit of altitude lost.</p>
+
+    <div class="formula">
+      <div class="formula-label">Glide Ratio Formula</div>
+      <span class="formula-eq">Glide Ratio = Horizontal Distance / Height</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0;">
+      <div class="result-box">
+        <div class="result-label">PAPER AIRPLANE</div>
+        <div class="result-val">6.09 ÷ 2 = 3.05</div>
+      </div>
+      <div class="result-box">
+        <div class="result-label">WOODEN GLIDER</div>
+        <div class="result-val">11.17 ÷ 2 = 5.58</div>
+      </div>
+    </div>
+
+    <p>The wooden glider's glide ratio of <span class="highlight-gold">5.58</span> versus the paper airplane's <span class="highlight-gold">3.05</span> means it converts gravitational potential energy into forward motion <span class="highlight-pink">83% more efficiently</span>.</p>
+
+    <!-- Glide Ratio Chart -->
+    <div class="chart-section">
+      <div class="chart-title">Glide Ratio Efficiency</div>
+      <div class="chart-sub">COMPARATIVE AERODYNAMIC EFFICIENCY</div>
+      <div class="chart-box"><canvas id="glideChart"></canvas></div>
+    </div>
+
+    <!-- Glide Trajectory Chart -->
+    <div class="chart-section" style="margin-top:40px;">
+      <div class="chart-title">Glide Trajectory Comparison</div>
+      <div class="chart-sub">HEIGHT (m) vs. HORIZONTAL DISTANCE (m)</div>
+      <div class="chart-box"><canvas id="trajectoryChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- WING LOADING -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">§ 07</span>
+      <h2 class="section-title">Wing Loading Calculation</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>Wing loading measures how much weight each unit of wing area must support — a lower value generally implies easier lift generation, while a higher value indicates a more aerodynamically optimised wing geometry is required.</p>
+
+    <div class="formula">
+      <div class="formula-label">Wing Loading Formula</div>
+      <span class="formula-eq">Wing Loading = Weight / Wing Area</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;">
+      <div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);letter-spacing:2px;margin-bottom:12px;">PAPER AIRPLANE</p>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);line-height:2;">Weight = 0.005 × 9.81 ≈ <span style="color:var(--pink)">0.049 N</span><br>Loading = 0.049 / 0.031 ≈ <span style="color:var(--gold)">1.58 N/m²</span></p>
+      </div>
+      <div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);letter-spacing:2px;margin-bottom:12px;">WOODEN GLIDER</p>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);line-height:2;">Weight = 0.018 × 9.81 ≈ <span style="color:var(--pink)">0.176 N</span><br>Loading = 0.176 / 0.052 ≈ <span style="color:var(--gold)">3.38 N/m²</span></p>
+      </div>
+    </div>
+
+    <p>Although the wooden glider bears a <span class="highlight-gold">higher wing loading</span>, its superior aerodynamic geometry and rigid wing profile generate sufficient lift to more than compensate — demonstrating that wing loading alone does not determine aerodynamic performance.</p>
+  </div>
+
+  <!-- REYNOLDS NUMBER -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">§ 08</span>
+      <h2 class="section-title">Reynolds Number Analysis</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>At small scales, aerodynamic behaviour is strongly influenced by the Reynolds number — a dimensionless quantity that characterises the relative importance of inertial forces over viscous forces in a fluid flow.</p>
+
+    <div class="formula">
+      <div class="formula-label">Reynolds Number</div>
+      <span class="formula-eq">Re = ρ · V · L / μ</span>
+      <div class="formula-vars">
+        <div class="var-row"><span>ρ</span> = 1.225 kg/m³ (air density)</div>
+        <div class="var-row"><span>V</span> = velocity (m/s)</div>
+        <div class="var-row"><span>L</span> = wing chord (m)</div>
+        <div class="var-row"><span>μ</span> = 1.81×10⁻⁵ Pa·s</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0;">
+      <div class="result-box">
+        <div class="result-label">PAPER AIRPLANE · V≈3.5 m/s · chord≈0.10 m</div>
+        <div class="result-val">Re ≈ 23,600</div>
+      </div>
+      <div class="result-box">
+        <div class="result-label">WOODEN GLIDER · V≈4.2 m/s · chord≈0.12 m</div>
+        <div class="result-val">Re ≈ 34,000</div>
+      </div>
+    </div>
+
+    <p>Both values fall within the <span class="highlight-pink">low Reynolds number flight regime</span>, where surface roughness and structural rigidity exert an outsized influence on aerodynamic performance. This regime is particularly sensitive to wing deformation — precisely why the balsa wood's rigidity confers such a measurable advantage.</p>
+
+    <!-- Lift-Drag Polar -->
+    <div class="chart-section" style="margin-top:32px;">
+      <div class="chart-title">Lift–Drag Polar Comparison</div>
+      <div class="chart-sub">DRAG COEFFICIENT C<sub>D</sub> vs. LIFT COEFFICIENT C<sub>L</sub></div>
+      <div class="chart-box"><canvas id="polarChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- UNCERTAINTY -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">§ 09</span>
+      <h2 class="section-title">Uncertainty & Error Analysis</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>No physical experiment is entirely free from measurement uncertainty. The following error bounds were estimated and applied consistently across all trials:</p>
+
+    <div class="uncertainty-grid">
+      <div class="unc-card"><div class="unc-val">±0.1 m</div><div class="unc-label">Distance Error</div></div>
+      <div class="unc-card"><div class="unc-val">±0.05 s</div><div class="unc-label">Time Error</div></div>
+      <div class="unc-card"><div class="unc-val">±2°</div><div class="unc-label">Launch Angle Variability</div></div>
+    </div>
+
+    <p style="margin-top:24px;">Additional sources of experimental error include <span class="highlight-gold">human variability in launch force</span>, minor residual air currents in the indoor environment, progressive deformation of paper wings across repeated trials, and measurement rounding. Despite these limitations, the <span class="highlight-pink">magnitude of the performance difference</span> between both aircraft is sufficiently large to render these uncertainties negligible in the context of the conclusions drawn.</p>
+  </div>
+
+  <!-- ENGINEERING ITERATIONS -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">§ 10</span>
+      <h2 class="section-title">Engineering Iterations & Modifications</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>Several design modifications were incorporated during the experimental process to optimise performance and correct in-flight anomalies:</p>
+
+    <ul class="eng-list">
+      <li><strong>Centre of Gravity Adjustment</strong>The paper airplane exhibited frequent nose-dive behaviour. This was corrected by adjusting the trailing edge upward to increase effective lift and shift the CG rearward.</li>
+      <li><strong>Structural Reinforcement</strong>The primary fold of the paper airplane was reinforced with adhesive to minimise mid-flight flutter and preserve wing geometry across successive launches.</li>
+      <li><strong>Wing Angle Optimisation</strong>The wooden glider experienced end-of-flight stalls. The wing incidence angle was adjusted incrementally to delay the stall point and extend glide duration.</li>
+      <li><strong>Surface Treatment</strong>A thin coating was applied to the wooden glider's wing surface to reduce skin friction drag and promote smoother laminar airflow.</li>
+    </ul>
+  </div>
+
+  <!-- DISCUSSION -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">§ 11</span>
+      <h2 class="section-title">Discussion: Why the Wooden Glider Outperformed</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>The wooden glider's superior performance is not attributable to any single factor but emerges from the combined interaction of several aerodynamic and structural advantages:</p>
+
+    <ul class="disc-list">
+      <li><strong>Structural rigidity:</strong> Balsa wood maintains wing camber at all times, ensuring consistent aerodynamic geometry throughout the flight envelope.</li>
+      <li><strong>Improved laminar flow:</strong> A smooth, treated surface produces less skin friction drag compared to the textured folds of a paper airplane.</li>
+      <li><strong>Stabilisers:</strong> Both horizontal and vertical stabilisers provide pitch and yaw control, dramatically improving flight stability.</li>
+      <li><strong>Less deformation:</strong> Paper gliders deform progressively during flight, continuously altering the airflow over the wing and degrading lift generation.</li>
+    </ul>
+
+    <p style="margin-top:24px;">All these factors combine to produce a significantly improved <span class="highlight-gold">lift-to-drag ratio</span> for the wooden glider — the single most important metric of aerodynamic efficiency in unpowered flight.</p>
+  </div>
+
+  <!-- CONCLUSION -->
+  <div class="section" id="conclusion">
+    <div class="section-heading">
+      <span class="section-num">§ 12</span>
+      <h2 class="section-title">Conclusion</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="conclusion-card">
+      <p>This experiment demonstrates that <span style="color:var(--gold)">material properties play a foundational role in aerodynamic performance</span>, even in small-scale flight models. The wooden glider outperformed the paper airplane in both flight distance and duration due to its superior structural integrity, consistent wing geometry, and reduced aerodynamic drag — proving that the same physical laws governing full-scale aircraft apply at every scale of flight.</p>
+    </div>
+
+    <p>The glide ratio difference — <span class="highlight-pink">3.05 for paper vs. 5.58 for balsa wood</span> — quantifies what intuition suggests: a stiffer, better-shaped wing always wins. This finding has direct implications for the design of UAVs, micro air vehicles, and any small-scale aircraft operating in the low Reynolds number regime.</p>
+  </div>
+
+  <!-- REFLECTION -->
+  <div class="section">
+    <div class="section-heading">
+      <span class="section-num">§ 13</span>
+      <h2 class="section-title">Reflection on the Research Journey</h2>
+      <div class="section-line"></div>
+    </div>
+    <p>When this project began, it was simply a question: <span class="highlight-gold">why do some paper airplanes fly farther than others?</span> Over two and a half months, it became something considerably larger.</p>
+
+    <p>Trials that failed were as instructive as those that succeeded. Redesigning the aircraft, paying attention to flight anomalies, and working through unexpected results gradually built an understanding that aerodynamics is not merely numbers and graphs — it is patience, precision, and learning from every deviation that the air reveals.</p>
+
+    <div class="quote-block">
+      <p>"Curiosity may ignite the mind, but discipline is the wind beneath the wings of paper airplanes."</p>
+      <div class="quote-attr">— Vaibhav Raj Tiwari, March 2026</div>
+    </div>
+
+    <p>This research has not closed a question — it has opened many more. There remain unexplored variables: the effect of humidity on paper rigidity, the role of dihedral angle in roll stability, the aerodynamic implications of varying chord-to-span ratios. Each of these represents a future experiment, a future paper, a future flight.</p>
+  </div>
+
+  <!-- AUTHOR CARD -->
+  <div class="author-card">
+    <div class="author-avatar">✈</div>
+    <div>
+      <div class="author-name">Vaibhav Raj Tiwari</div>
+      <div class="author-field">AERODYNAMICS · PHYSICS · INDEPENDENT RESEARCHER</div>
+      <div class="author-date">Published: March 13, 2026</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>Vaibhav Raj Tiwari</span> · Aerodynamic Wonders of Planes · Independent Research Publication</p>
+</footer>
+
+<script>
+// === CHART DEFAULTS ===
+Chart.defaults.color = '#8A90A0';
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 11;
+
+const gridColor = 'rgba(240,192,64,0.08)';
+const tickColor = '#666';
+
+// === 1. LIFT CURVE ===
+new Chart(document.getElementById('liftCurveChart'), {
+  type: 'line',
+  data: {
+    labels: ['-5','-3','-1','1','3','5','7','9','11','13','15'],
+    datasets: [{
+      label: 'CL vs Angle of Attack',
+      data: [-0.5,-0.3,-0.1,0.1,0.35,0.6,0.85,1.1,1.35,1.55,1.75],
+      borderColor: '#F0C040',
+      backgroundColor: 'rgba(240,192,64,0.08)',
+      borderWidth: 2.5,
+      pointRadius: 3,
+      pointBackgroundColor: '#F0C040',
+      tension: 0.4,
+      fill: true
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { title: { display: true, text: 'Angle of Attack (degrees)', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor } },
+      y: { title: { display: true, text: 'Lift Coefficient CL', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor } }
+    }
+  }
+});
+
+// === 2. DISTANCE BAR ===
+new Chart(document.getElementById('distanceChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Paper Airplane', 'Wooden Glider'],
+    datasets: [{
+      data: [6.09, 11.17],
+      backgroundColor: ['rgba(255,110,180,0.7)', 'rgba(240,192,64,0.7)'],
+      borderColor: ['#FF6EB4', '#F0C040'],
+      borderWidth: 2,
+      borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { title: { display: true, text: 'Distance (m)', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor } },
+      x: { grid: { display: false }, ticks: { color: '#D8D4C8' } }
+    }
+  }
+});
+
+// === 3. TIME BAR ===
+new Chart(document.getElementById('timeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Paper Airplane', 'Wooden Glider'],
+    datasets: [{
+      data: [1.73, 3.35],
+      backgroundColor: ['rgba(255,110,180,0.7)', 'rgba(240,192,64,0.7)'],
+      borderColor: ['#FF6EB4', '#F0C040'],
+      borderWidth: 2,
+      borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { title: { display: true, text: 'Time (s)', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor } },
+      x: { grid: { display: false }, ticks: { color: '#D8D4C8' } }
+    }
+  }
+});
+
+// === 4. GLIDE RATIO ===
+new Chart(document.getElementById('glideChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Paper Airplane', 'Wooden Glider'],
+    datasets: [{
+      data: [3.05, 5.58],
+      backgroundColor: ['rgba(255,110,180,0.7)', 'rgba(240,192,64,0.7)'],
+      borderColor: ['#FF6EB4', '#F0C040'],
+      borderWidth: 2,
+      borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { title: { display: true, text: 'Glide Ratio', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor }, min: 0, max: 7 },
+      x: { grid: { display: false }, ticks: { color: '#D8D4C8' } }
+    }
+  }
+});
+
+// === 5. GLIDE TRAJECTORY ===
+const paperTraj = [], woodTraj = [];
+for(let x = 0; x <= 6.09; x += 0.3) paperTraj.push({x: parseFloat(x.toFixed(2)), y: parseFloat((2 - (2/6.09)*x).toFixed(3))});
+for(let x = 0; x <= 11.17; x += 0.5) woodTraj.push({x: parseFloat(x.toFixed(2)), y: parseFloat((2 - (2/11.17)*x).toFixed(3))});
+
+new Chart(document.getElementById('trajectoryChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      { label: 'Paper Airplane', data: paperTraj, borderColor: '#FF6EB4', backgroundColor: 'transparent', showLine: true, borderWidth: 2.5, pointRadius: 0, tension: 0 },
+      { label: 'Wooden Glider', data: woodTraj, borderColor: '#F0C040', backgroundColor: 'transparent', showLine: true, borderWidth: 2.5, pointRadius: 0, tension: 0 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#D8D4C8', boxWidth: 20, font: { size: 11 } } } },
+    scales: {
+      x: { title: { display: true, text: 'Horizontal Distance (m)', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor } },
+      y: { title: { display: true, text: 'Height (m)', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor }, min: 0, max: 2.2 }
+    }
+  }
+});
+
+// === 6. LIFT-DRAG POLAR ===
+const paperPolar = [], woodPolar = [];
+for(let cl = 0; cl <= 1.2; cl += 0.05) {
+  paperPolar.push({x: parseFloat(cl.toFixed(2)), y: parseFloat((0.03 + 0.08*cl*cl).toFixed(4))});
+  woodPolar.push({x: parseFloat(cl.toFixed(2)), y: parseFloat((0.02 + 0.06*cl*cl).toFixed(4))});
+}
+new Chart(document.getElementById('polarChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      { label: 'Paper Airplane', data: paperPolar, borderColor: '#FF6EB4', backgroundColor: 'transparent', showLine: true, borderWidth: 2, pointRadius: 0, tension: 0.3 },
+      { label: 'Wooden Glider', data: woodPolar, borderColor: '#F0C040', backgroundColor: 'transparent', showLine: true, borderWidth: 2, pointRadius: 0, tension: 0.3 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#D8D4C8', boxWidth: 20, font: { size: 11 } } } },
+    scales: {
+      x: { title: { display: true, text: 'Lift Coefficient CL', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor } },
+      y: { title: { display: true, text: 'Drag Coefficient CD', color: '#8A90A0' }, grid: { color: gridColor }, ticks: { color: tickColor } }
+    }
+  }
+});
+
+// === SCROLL REVEAL ===
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
